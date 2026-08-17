@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Currency Converter</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.converter {
+  width: 380px;
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 15px 40px rgba(0,0,0,.25);
+}
+
+h1 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  margin: 12px 0 6px;
+  color: #555;
+  font-weight: bold;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+button {
+  margin-top: 20px;
+  border: none;
+  background: #667eea;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #5568d8;
+}
+
+.swap {
+  margin-top: 10px;
+  background: #764ba2;
+}
+
+.result {
+  margin-top: 25px;
+  padding: 18px;
+  background: #f3f4ff;
+  border-radius: 12px;
+  text-align: center;
+}
+
+#result {
+  font-size: 24px;
+  font-weight: bold;
+  color: #667eea;
+  margin-top: 8px;
+}
+
+.rate {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<div class="converter">
+  <h1>💱 Currency Converter</h1>
+
+  <label>Amount</label>
+  <input type="number" id="amount" value="1" min="0">
+
+  <label>From</label>
+  <select id="from">
+    <option value="USD">🇺🇸 USD - US Dollar</option>
+    <option value="INR">🇮🇳 INR - Indian Rupee</option>
+    <option value="EUR">🇪🇺 EUR - Euro</option>
+    <option value="GBP">🇬🇧 GBP - British Pound</option>
+    <option value="JPY">🇯🇵 JPY - Japanese Yen</option>
+    <option value="AUD">🇦🇺 AUD - Australian Dollar</option>
+  </select>
+
+  <label>To</label>
+  <select id="to">
+    <option value="INR">🇮🇳 INR - Indian Rupee</option>
+    <option value="USD">🇺🇸 USD - US Dollar</option>
+    <option value="EUR">🇪🇺 EUR - Euro</option>
+    <option value="GBP">🇬🇧 GBP - British Pound</option>
+    <option value="JPY">🇯🇵 JPY - Japanese Yen</option>
+    <option value="AUD">🇦🇺 AUD - Australian Dollar</option>
+  </select>
+
+  <button onclick="convert()">Convert</button>
+  <button class="swap" onclick="swapCurrency()">⇄ Swap Currencies</button>
+
+  <div class="result">
+    <div>Converted Amount</div>
+    <div id="result">0.00</div>
+    <div class="rate" id="rate">Enter an amount and click Convert</div>
+  </div>
+</div>
+
+<script>
+// Sample exchange rates.
+// For production, replace these with rates from a live currency API.
+const rates = {
+  USD: { USD: 1, INR: 87.5, EUR: 0.85, GBP: 0.74, JPY: 147, AUD: 1.53 },
+  INR: { USD: 1/87.5, INR: 1, EUR: 0.85/87.5, GBP: 0.74/87.5, JPY: 147/87.5, AUD: 1.53/87.5 },
+  EUR: { USD: 1/0.85, INR: 87.5/0.85, EUR: 1, GBP: 0.74/0.85, JPY: 147/0.85, AUD: 1.53/0.85 },
+  GBP: { USD: 1/0.74, INR: 87.5/0.74, EUR: 0.85/0.74, GBP: 1, JPY: 147/0.74, AUD: 1.53/0.74 },
+  JPY: { USD: 1/147, INR: 87.5/147, EUR: 0.85/147, GBP: 0.74/147, JPY: 1, AUD: 1.53/147 },
+  AUD: { USD: 1/1.53, INR: 87.5/1.53, EUR: 0.85/1.53, GBP: 0.74/1.53, JPY: 147/1.53, AUD: 1 }
+};
+
+function convert() {
+  const amount = parseFloat(document.getElementById("amount").value);
+  const from = document.getElementById("from").value;
+  const to = document.getElementById("to").value;
+
+  if (isNaN(amount) || amount < 0) {
+    document.getElementById("result").textContent = "Enter a valid amount";
+    return;
+  }
+
+  const exchangeRate = rates[from][to];
+  const converted = amount * exchangeRate;
+
+  document.getElementById("result").textContent =
+    converted.toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) + " " + to;
+
+  document.getElementById("rate").textContent =
+    `1 ${from} = ${exchangeRate.toFixed(4)} ${to}`;
+}
+
+function swapCurrency() {
+  const from = document.getElementById("from");
+  const to = document.getElementById("to");
+
+  const temp = from.value;
+  from.value = to.value;
+  to.value = temp;
+
+  convert();
+}
+</script>
+
+</body>
+</html>
